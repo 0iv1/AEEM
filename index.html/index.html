@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- ✏️ عنوان الصفحة الذي يظهر في التبويب فوق -->
+<title>ASEM </title>
+
+<!-- استدعاء الخطوط من جوجل -->
+<link rel="preconnect" href="">
+<link href="">
+<style>
+  /* -----------------------------------------------------------
+     🎨 المتغيرات الرئيسية (تعديل الألوان والأحجام هنا)
+  ----------------------------------------------------------- */
+  :root{
+    --bg-0:#08090c;         /* لون الخلفية الأساسية */
+    --bg-1:#111319;         /* لون خلفية فرعي */
+    --mist:#8b909c;         /* لون النصوص الثانوية/الرمادية */
+    --ink:#ffffff;          /* لون النص الرئيسي (أبيض) */
+    --accent:#aa1818;       /* اللون الأساسي للتوهج والرموز (أحمر) */
+    --accent-dim:#9cbeca;   /* لون ثانوي ناعم */
+    --card: rgba(255, 255, 255, 0.05); /* شفافية البطاقات */
+    --border: rgba(255, 255, 255, 0.1);/* لون الحدود الشفافة */
+    --boost-color:#f47fff;  /* لون شارة الدعم/البوست */
+
+    /* ⚙️ التحكم بحجم أيقونات التواصل الاجتماعي */
+    --icon-svg-size: 40px;  /* حجم الرسمة داخل الأيقونة */
+    --icon-box-size: 52px;  /* حجم المربع الكامل للأيقونة */
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  
+  /* 🔴 إخفاء مؤشر الماوس العادي في الصفحة بالكامل */
+  body, a, button, .featured, .social, .sound-btn {
+    cursor: none !important;
+  }
+
+  body{
+    font-family:'Inter',sans-serif;
+    background:var(--bg-0);
+    color:var(--ink);
+    overflow-x:hidden;
+    min-height:100vh;
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+    position:relative;
+    padding-bottom: 20px;
+  }
+
+  /* 🖱️ تصميم مؤشر الماوس المخصص */
+  .custom-cursor {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 32px; /* عرض مؤشر الماوس */
+    height: 32px;/* ارتفاع مؤشر الماوس */
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-10%, -10%);
+    transition: transform 0.1s ease-out;
+  }
+
+  /* 🔴 تأثير التوهج الأحمر المضيء حول مؤشر الماوس */
+  .custom-cursor img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 0 6px rgba(255, 0, 0, 0.9)) 
+            drop-shadow(0 0 14px rgba(226, 66, 66, 0.8)) 
+            drop-shadow(0 0 22px rgba(170, 24, 24, 0.6));
+  }
+
+  /* تكبير الماوس وزيادة التوهج عند الوقوف على الأزرار والروابط */
+  .custom-cursor.active {
+    transform: scale(1.25) translate(-10%, -10%);
+  }
+  .custom-cursor.active img {
+    filter: drop-shadow(0 0 10px rgba(255, 0, 0, 1)) 
+            drop-shadow(0 0 20px rgba(255, 30, 30, 0.9)) 
+            drop-shadow(0 0 30px rgba(226, 66, 66, 0.8));
+  }
+
+  /* 🎬 تنسيق فيديو الخلفية */
+  .bg-video{
+    position:fixed;
+    inset:0;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    z-index:0;
+  }
+
+  /* 🌌 التدرج الظلي فوق خلفية الفيديو لإبراز النصوص */
+  #ambient{
+    position:fixed;
+    inset:0;
+    z-index:1;
+    pointer-events:none;
+    background:
+      radial-gradient(ellipse 900px 600px at 50% -10%, #1c2b3399 0%, transparent 60%),
+      radial-gradient(ellipse 700px 500px at 50% 110%, #14202a99 0%, transparent 55%),
+      linear-gradient(180deg, #08090cb3 0%, #08090ccc 60%, #08090ce6 100%);
+  }
+
+  /* ❄️ كائن الجسيمات المتحركة في الخلفية */
+  canvas#particles{position:fixed;inset:0;z-index:2;pointer-events:none;}
+
+  /* 🔊 زر التحكم بالصوت (أعلى اليسار) */
+  .sound-btn{
+    position:fixed;
+    top:22px;
+    inset-inline-start:22px;
+    z-index:20;
+    width:42px;height:42px;
+    border-radius:50%;
+    border:1px solid var(--border);
+    background:#0d0f14b3;
+    backdrop-filter:blur(6px);
+    color:var(--mist);
+    display:flex;align-items:center;justify-content:center;
+    transition:.2s ease;
+  }
+  .sound-btn:hover{color:var(--ink);border-color:#ffffff33;}
+  .sound-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+  .sound-btn .wave{
+    transform-origin:9px 12px;
+    transition:opacity .25s ease;
+  }
+  .sound-btn.on .wave1{animation:wavePulse 1.1s ease-in-out infinite;}
+  .sound-btn.on .wave2{animation:wavePulse 1.1s ease-in-out infinite .25s;}
+  .sound-btn:not(.on) .wave{opacity:.35;}
+  @keyframes wavePulse{
+    0%,100%{transform:scale(0.75);opacity:.45;}
+    50%{transform:scale(1.15);opacity:1;}
+  }
+
+  /* 📦 الحاوية الرئيسية للبروفايل */
+  main{
+    position:relative;
+    z-index:5;
+    width:min(95vw, 650px);
+    padding:10px 16px 20px;
+    text-align:center;
+    animation:rise .8s cubic-bezier(.2,.8,.2,1) both;
+  }
+  @keyframes rise{
+    from{opacity:0;transform:translateY(18px);}
+    to{opacity:1;transform:translateY(0);}
+  }
+
+  /* 🖼️ تصميم الصورة الشخصية */
+  .avatar-wrap{
+    position:relative;
+    width:90px;height:90px;
+    margin:0 auto 14px;
+  }
+  /* الحلقة الدائرية المضيئة المتحركة حول الصورة */
+  .avatar-ring{
+    position:absolute;inset:-4px;
+    border-radius:50%;
+    background:conic-gradient(from 0deg, var(--accent), transparent 30%, transparent 70%, var(--accent));
+    animation:spin 6s linear infinite;
+    opacity:.55;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+  
+  .avatar{
+    position:relative;
+    width:90px;height:90px;
+    border-radius:50%;
+    background:linear-gradient(160deg,#2a2e37,#0d0e12);
+    border:2px solid var(--bg-0);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Space Grotesk',sans-serif;
+    font-size:30px;
+    font-weight:600;
+    color:var(--mist);
+    overflow:hidden;
+  }
+  .avatar img{
+    width:100%;height:100%;
+    object-fit:cover;
+    display:none;
+  }
+  .avatar img.has-photo{display:block;}
+  .avatar video{
+    width:100%;height:100%;
+    object-fit:cover;
+    display:none;
+  }
+  .avatar video.has-video{display:block;}
+  .avatar video.has-video ~ #avatarLetter,
+  .avatar img.has-photo ~ #avatarLetter{display:none;}
+
+  /* 👤 اسم المستخدم */
+  .name-row{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:24px;
+    font-weight:600;
+    letter-spacing:.3px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+  .name-row .dot{color:var(--accent);font-size:18px;}
+
+  /* 📝 الوصف / البايو */
+  .tagline{
+    margin-top:6px;
+    color:var(--mist);
+    font-size:13px;
+    line-height:1.5;
+    max-width:420px;
+    margin-inline:auto;
+  }
+
+  /* 📍 الموقع الجغرافي */
+  .location{
+    margin-top:10px;
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;
+    letter-spacing:1.5px;
+    color:var(--mist);
+    text-transform:uppercase;
+  }
+  .location svg{width:11px;height:11px;stroke:var(--mist);}
+
+  /* 🎴 بطاقة النشاط / الاقتباس التفاعلية */
+  .featured{
+    margin-top:16px;
+    display:inline-flex;
+    align-items:center;
+    gap:12px;
+    text-align:start;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius:20px;
+    padding:10px 14px;
+    backdrop-filter:blur(16px);
+    -webkit-backdrop-filter:blur(16px);
+    text-decoration:none;
+    color:inherit;
+    transition: all 0.4s ease;
+    max-width:100%;
+    min-width: 280px;
+  }
+  .featured:hover{
+    border-color: rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.09);
+  }
+  
+  .featured .user-avatar-container {
+    position: relative;
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+  }
+
+  .featured .user-avatar-small {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .featured .play-badge {
+    position: absolute;
+    bottom: -2px;
+    right: -2px;
+    width: 18px;
+    height: 18px;
+    background: #5865F2;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #15171e;
+  }
+  .featured .play-badge svg {
+    width: 10px;
+    height: 10px;
+    fill: #fff;
+  }
+
+  .featured .meta{
+    flex:1;
+    min-width:0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    transition: all 0.4s ease;
+  }
+  
+  .featured .meta .title-area {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .featured .meta .title{
+    font-size:14px;
+    font-weight:600;
+    color: #ffffff;
+  }
+
+  .featured .badges-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 2px 6px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+  }
+
+  .featured .boost-badge {
+    width: 14px;
+    height: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--boost-color);
+  }
+
+  .featured .ds-text {
+    font-size: 11px;
+    font-weight: 700;
+    font-style: italic;
+    color: #e1e1e1;
+  }
+
+  .featured .green-diamond {
+    width: 12px;
+    height: 12px;
+    background: #00b09b;
+    clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+  }
+
+  .featured .meta .line1{
+    font-size:13px;
+    font-weight:500;
+    color: rgba(255, 255, 255, 0.95);
+    margin-top:2px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  .featured .meta .line2{
+    font-size:11px;
+    color: rgba(255, 255, 255, 0.65);
+    margin-top:1px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  .featured .fav{
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    flex-shrink: 0;
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+
+  .featured .fav img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* إخفاء مربع صورة اللعبة والسطر الثاني عند تحول البطاقة لحالة العبارة */
+  .featured.quote-mode .fav {
+    display: none;
+  }
+  .featured.quote-mode .line2 {
+    display: none;
+  }
+
+  /* 🌐 تصميم أيقونات مواقع التواصل الاجتماعي */
+  .socials{
+    margin-top:22px;
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:center;
+    gap: 12px;
+    width:100%;
+    overflow:visible;
+    padding:8px 0;
+  }
+
+  .social{
+    width:var(--icon-box-size);
+    height:var(--icon-box-size);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#ffffff;
+    text-decoration:none;
+    transition:all .25s ease;
+    /* التوهج حول الأيقونات */
+    filter: drop-shadow(0 0 8px rgba(226, 66, 66, 0.85)) drop-shadow(0 0 16px rgba(255, 255, 255, 0.45));
+    flex-shrink:0;
+  }
+  .social svg{
+    width:var(--icon-svg-size);
+    height:var(--icon-svg-size);
+  }
+  .social:hover{
+    transform:translateY(-3px) scale(1.15);
+    filter: drop-shadow(0 0 12px rgb(216, 80, 80)) drop-shadow(0 0 24px rgba(255, 255, 255, 0.8));
+  }
+
+  /* 👁️ عداد المشاهدات */
+  .views{
+    margin-top:12px;
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    color:var(--mist);
+  }
+  .views svg{width:12px;height:12px;stroke:var(--mist);}
+
+  /* 🎵 تصميم مشغل سبوتيفاي */
+  .spotify-wrap{
+    margin-top:16px;
+    border-radius:12px;
+    overflow:hidden;
+    box-shadow:0 8px 30px #000000a0;
+    border:1px solid var(--border);
+    max-width:400px;
+    margin-inline:auto;
+  }
+  .spotify-wrap iframe{
+    display:block;
+    width:100%;
+    border:0;
+    height:152px;
+  }
+
+  /* 📱 التوافق مع الشاشات الصغيرة (الهواتف) */
+  @media (max-width:480px){
+    :root {
+      --icon-svg-size: 30px;
+      --icon-box-size: 40px;
+    }
+    body{
+      align-items:flex-end;
+      padding-bottom:10px;
+    }
+    main{
+      padding:10px 6px;
+    }
+    .socials{
+      gap:6px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- 🖼️ 🖱️ صورة الماوس المخصص (يمكنك تغيير مسار الصورة هنا) -->
+<div class="custom-cursor" id="customCursor">
+  <img src="Laden Sie Mauszeiger 3d Element kostenlos herunter.png" alt="cursor">
+</div>
+
+<!-- 🎬 🖼️ فيديو خلفية الصفحة (ضع مسار الفيديو الخاص بك هنا) -->
+<video id="bgVideo" class="bg-video" autoplay muted loop playsinline>
+  <source src="crimson-blind-faith_1920x1080.mp4" type="video/mp4">
+</video>
+
+<!-- طبقة الظلال + لوحة الجسيمات المتحركة -->
+<div id="ambient"></div>
+<canvas id="particles"></canvas>
+
+<!-- 🔊 زر التحكم بالصوت -->
+<button class="sound-btn" id="soundBtn" aria-label="تشغيل / كتم الصوت">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+    <path class="wave wave1" d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+    <path class="wave wave2" d="M18.5 5.5a9 9 0 0 1 0 13"></path>
+  </svg>
+</button>
+
+<!-- 📦 محتوى الصفحة الرئيسي -->
+<main>
+  <!-- 🖼️ قسم الصورة الشخصية / فيديو البروفايل -->
+  <div class="avatar-wrap">
+    <div class="avatar-ring"></div>
+    <div class="avatar" id="avatar">
+      <video id="avatarVideo" muted loop autoplay playsinline></video>
+      <img id="avatarImg" alt="" />
+      <span id="avatarLetter">D</span>
+    </div>
+  </div>
+
+  <!-- ✏️ الاسم بالإنجليزية والعربية -->
+  <h1 class="name-row">
+    <span id="nameEn">ASEM</span><span class="dot">•</span><span id="nameAr">عاصم</span>
+  </h1>
+
+  <!-- ✏️ الوصف الشخصي -->
+  <p class="tagline" id="tagline"></p>
+
+  <!-- 📍 البلد / الدولة -->
+  <div class="location">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path>
+      <circle cx="12" cy="10" r="3"></circle>
+    </svg>
+    <span id="location"></span>
+  </div>
+
+  <br>
+
+  <!-- 🎴 كارت العرض التفاعلي (الديسكورد + العبارة) -->
+  <a class="featured" href="#" id="featuredCard">
+    <div class="user-avatar-container">
+      <img id="cardUserAvatar" class="user-avatar-small" src="" alt="Avatar" />
+      <div class="play-badge">
+        <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+      </div>
+    </div>
+    
+    <div class="meta">
+      <div class="title-area" id="titleArea">
+        <span class="title" id="featTitle">dcrk</span>
+        <div class="badges-group">
+          <span class="boost-badge">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M20.9 8.1 12 3 3.1 8.1a1 1 0 0 0-.5.9v7a1 1 0 0 0 .5.9l8.9 5.1a1 1 0 0 0 1 0l8.9-5.1a1 1 0 0 0 .5-.9v-7a1 1 0 0 0-.5-.9z"/>
+            </svg>
+          </span>
+          <span class="ds-text">DS</span>
+        </div>
+        <div class="green-diamond"></div>
+      </div>
+      <div class="line1" id="featLine1">Loading...</div>
+      <div class="line2" id="featLine2"></div>
+    </div>
+
+    <div class="fav" id="cardRightSquare">
+      <img src="" alt="" id="favImg">
+    </div>
+  </a>
+
+  <!-- 🌐 حاوية أيقونات التواصل الاجتماعي (يتم توليدها تلقائياً عبر السكريبت) -->
+  <nav class="socials" id="socials"></nav>
+
+  <!-- 👁️ عدد الزيارات/المشاهدات (يمكنك تعديل الرقم) -->
+  <div class="views">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"></path>
+      <circle cx="12" cy="12" r="3"></circle>
+    </svg>
+    <span id="viewCount">14</span>
+  </div>
+
+  <!-- 🎵 مشغل سبوتيفاي (ضع رابط الـ embed لأغنيتك هنا) -->
+  <div class="spotify-wrap">
+    <iframe id="spotifyFrame"
+      src="https://open.spotify.com/embed/album/5ScS6l20h7gdV4sR76F4y3?utm_source=generator&theme=0"
+      height="152"
+      allowfullscreen=""
+      allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+      loading="lazy">
+    </iframe>
+  </div>
+</main>
+
+<script>
+/* ==========================================================================
+   ⚙️ 1️⃣ إعدادات الحساب والبيانات الشخصية (عدّل من هنا بكل سهولة)
+   ========================================================================== */
+
+// 🆔 آيدي حسابك في ديسكورد لجلب النشاط تلقائياً
+const DISCORD_USER_ID = "1061297905778049034";
+
+// 📜 العبارة التي تظهر بالتبادل داخل البطاقة
+const QUOTE_TEXT = "أستغفر الله العظيم وأتوب إليه";
+
+// ⚙️ إعدادات الحساب والنصوص
+const CONFIG = {
+  nameEn: "ASEM",                                                      /* الاسم بالإنجليزية */
+  nameAr: "عاصم",                                                      /* الاسم بالعربية */
+  avatarLetter: "A",                                                    /* الحرف الاحتياطي لو لم تتوفر صورة */
+  avatarImage: "",                                                      /* رابط الصورة الشخصية (اتركه فارغاً إن كنت ستستخدم فيديو) */
+  avatarVideo: "dark-king-abyss_3840x2160.mp4",                         /* فيديو الصورة الشخصية */
+  tagline: "", /* الوصف */
+  location: "",                                                    /* البلد */
+
+  /* 🌐 روابط حسابات التواصل الاجتماعي (ضع رابطك مكان #) */
+  socials: [
+    { name:"Instagram", href:"https://www.instagram.com/6a_s.6?igsh=MTVjbHg2MW1qbm14Mg%3D%3D&utm_source=qr", icon:'<rect x="2.5" y="2.5" width="19" height="19" rx="5"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17.3" cy="6.7" r="1.1"/>' },
+    { name:"TikTok", href:"https://www.tiktok.com/@ase.m7?_r=1&_t=ZS-98j0uVqqUaa", icon:'<path d="M14 3c.4 2.3 2.1 4 4.5 4.2v3a7 7 0 0 1-4.5-1.6v6.8a5.6 5.6 0 1 1-5.6-5.6c.3 0 .6 0 .9.1v3.1a2.5 2.5 0 1 0 1.7 2.4V3z"/>' },
+    { name:"Discord", href:"<@1061297905778049034>", icon:'<path d="M20 5.5A17 17 0 0 0 15.8 4l-.3.6a12 12 0 0 1 3.6 1.4A15 15 0 0 0 12 4.3 15 15 0 0 0 4.9 6 12 12 0 0 0 4 5.5C1.9 9 1.3 12.4 1.5 15.8A17 17 0 0 0 6.6 18l.8-1.3a10 10 0 0 1-1.7-.8l.4-.3a12 12 0 0 0 10.6 0l.4.3c-.5.3-1.1.6-1.7.8l.8 1.3a17 17 0 0 0 5-2.2c.4-4-.6-7.3-2.7-10.3zM8.9 14.2c-.8 0-1.5-.8-1.5-1.7s.7-1.7 1.5-1.7 1.5.8 1.5 1.7-.7 1.7-1.5 1.7zm6.2 0c-.8 0-1.5-.8-1.5-1.7s.7-1.7 1.5-1.7 1.5.8 1.5 1.7-.7 1.7-1.5 1.7z"/>' },
+    { name:"Snapchat", href:"https://www.snapchat.com/add/iasim.x?share_id=v9WzOctETcyPm8fIElYWjQ&locale=ar_LY", icon:'<path d="M12 2.3c3.4 0 5.3 2.5 5.2 5.6-.03.8-.1 1.6-.05 2.1.6.15 1-.2 1.3-.4.35-.25.85-.15.95.3.1.45-.2.75-.55.95-.4.25-1.1.5-1.35.9-.2.35.05.8.5 1.25.6.6 1.5 1 2.3 1.2.35.1.5.45.4.8-.1.35-.5.7-1.1.9-.45.15-.95.25-1.3.4-.1.35-.15.7-.5.9-.4.25-1 .2-1.5.35-.4.15-.65.6-1.25 1.1-.75.65-1.75 1.05-2.9 1.05h-2.24c-1.15 0-2.15-.4-2.9-1.05-.6-.5-.85-.95-1.25-1.1-.5-.15-1.1-.1-1.5-.35-.35-.2-.4-.55-.5-.9-.35-.15-.85-.25-1.3-.4-.6-.2-1-.55-1.1-.9-.1-.35.05-.7.4-.8.8-.2 1.7-.6 2.3-1.2.45-.45.7-.9.5-1.25-.25-.4-.95-.65-1.35-.9-.35-.2-.65-.5-.55-.95.1-.45.6-.55.95-.3.3.2.7.55 1.3.4.05-.5-.02-1.3-.05-2.1C6.7 4.8 8.6 2.3 12 2.3z"/>' },
+    { name:"Steam", href:"https://steamcommunity.com/profiles/76561199681491799/", icon:'<path d="M12 2a10 10 0 0 0-9.9 8.8l5.4 2.2a2.9 2.9 0 0 1 1.6-.5l2.4-3.5v-.05a3.6 3.6 0 1 1 3.6 3.6h-.08l-3.4 2.45a2.9 2.9 0 0 1-4.9 2.15L2 15.4A10 10 0 1 0 12 2z"/><circle cx="8.3" cy="15.3" r="1.5"/><circle cx="15.6" cy="9.4" r="2.1"/>' },
+    
+  ]
+};
+
+/* ==========================================================================
+   🛠️ 2️⃣ تطبيق البيانات على الواجهة برمجياً
+   ========================================================================== */
+document.getElementById('nameEn').textContent = CONFIG.nameEn;
+document.getElementById('nameAr').textContent = CONFIG.nameAr;
+document.getElementById('avatarLetter').textContent = CONFIG.avatarLetter;
+
+const avatarImg = document.getElementById('avatarImg');
+const avatarVideo = document.getElementById('avatarVideo');
+
+if(CONFIG.avatarVideo){
+  avatarVideo.src = CONFIG.avatarVideo;
+  avatarVideo.classList.add('has-video');
+}else if(CONFIG.avatarImage){
+  avatarImg.src = CONFIG.avatarImage;
+  avatarImg.classList.add('has-photo');
+}
+
+document.getElementById('tagline').textContent = CONFIG.tagline;
+document.getElementById('location').textContent = CONFIG.location;
+
+/* بناء أزرار التواصل الاجتماعي */
+const socialsEl = document.getElementById('socials');
+CONFIG.socials.forEach(s=>{
+  const a = document.createElement('a');
+  a.className='social'; 
+  a.href=s.href; 
+  a.target = s.href.startsWith('#') ? '_self' : '_blank';
+  a.rel='noopener'; 
+  a.setAttribute('aria-label', s.name);
+  a.innerHTML = `<svg viewBox="0 0 24 24" fill="currentColor">${s.icon}</svg>`;
+  socialsEl.appendChild(a);
+});
+
+/* ==========================================================================
+   🎮 3️⃣ جلب حالة ديسكورد وحساب الوقت المنقضي
+   ========================================================================== */
+let isQuoteState = false; // التبديل بين حالة النشاط والاقتباس
+
+let discordState = {
+  username: "ASEM",
+  avatarUrl: "",
+  gameTitle: "",
+  gameDetails: "",
+  gameImage: ""
+};
+
+// حساب كم لك تلعب اللعبة
+function getElapsedTime(timestamps) {
+  if (!timestamps || !timestamps.start) return "";
+  const now = Date.now();
+  const diffMs = now - timestamps.start;
+  const mins = Math.floor(diffMs / 60000);
+  if (mins < 1) return "for a few seconds";
+  if (mins < 60) return `for ${mins}m`;
+  const hours = Math.floor(mins / 60);
+  const remMins = mins % 60;
+  return `for ${hours}h ${remMins}m`;
+}
+
+// طلب البيانات من سيرفر Lanyard API
+async function fetchDiscordStatus() {
+  const featTitle = document.getElementById('featTitle');
+  const cardUserAvatar = document.getElementById('cardUserAvatar');
+
+  try {
+    const res = await fetch(`https://api.lanyard.rest/v1/users/${DISCORD_USER_ID}`);
+    const json = await res.json();
+
+    if (json.success && json.data) {
+      const data = json.data;
+      discordState.username = data.discord_user.username || "dcrk";
+      featTitle.textContent = discordState.username;
+
+      discordState.avatarUrl = data.discord_user.avatar 
+        ? `https://cdn.discordapp.com/avatars/${DISCORD_USER_ID}/${data.discord_user.avatar}.png`
+        : `https://cdn.discordapp.com/embed/avatars/0.png`;
+      
+      cardUserAvatar.src = discordState.avatarUrl;
+
+      // العثور على اللعبة أو النشاط الحالي
+      const activity = data.activities.find(act => [0, 1, 2, 3].includes(act.type));
+
+      if (activity) {
+        const activityTypes = { 0: "Playing", 1: "Streaming", 2: "Listening to", 3: "Watching" };
+        const prefix = activityTypes[activity.type] || "Playing";
+        discordState.gameTitle = `${prefix} ${activity.name}`;
+        
+        let details = [];
+        if (activity.details) details.push(activity.details);
+        if (activity.state) details.push(activity.state);
+        
+        let timeStr = getElapsedTime(activity.timestamps);
+        if (timeStr) details.push(timeStr);
+
+        discordState.gameDetails = details.length > 0 ? details.join(' | ') : "Active now";
+
+        // صورة اللعبة
+        if (activity.assets && activity.assets.large_image) {
+          const img = activity.assets.large_image;
+          if (img.startsWith("spotify:")) {
+            discordState.gameImage = `https://i.scdn.co/image/${img.replace("spotify:", "")}`;
+          } else if (img.startsWith("mp:external/")) {
+            discordState.gameImage = `https://media.discordapp.net/external/${img.replace("mp:external/", "")}`;
+          } else {
+            discordState.gameImage = `https://cdn.discordapp.com/app-assets/${activity.application_id}/${img}.png`;
+          }
+        } else {
+          discordState.gameImage = "";
+        }
+      } else {
+        discordState.gameTitle = "Offline / No Activity";
+        discordState.gameDetails = "Not currently playing";
+        discordState.gameImage = "";
+      }
+
+      updateCardUI();
+    }
+  } catch (err) {
+    console.error("خطأ في جلب بيانات ديسكورد:", err);
+  }
+}
+
+/* ==========================================================================
+   🔄 4️⃣ التبديل بين النشاط والاقتباس داخل البطاقة
+   ========================================================================== */
+function updateCardUI() {
+  const featuredCard = document.getElementById('featuredCard');
+  const featLine1 = document.getElementById('featLine1');
+  const featLine2 = document.getElementById('featLine2');
+  const favImg = document.getElementById('favImg');
+
+  if (isQuoteState) {
+    featuredCard.classList.add('quote-mode');
+    featLine1.textContent = QUOTE_TEXT;
+    featLine2.textContent = "";
+  } else {
+    featuredCard.classList.remove('quote-mode');
+    featLine1.textContent = discordState.gameTitle || "Loading...";
+    featLine2.textContent = discordState.gameDetails || "";
+    if (discordState.gameImage) {
+      favImg.src = discordState.gameImage;
+    }
+  }
+}
+
+// التبديل التلقائي مع تأثير الاختفاء التدريجي
+function toggleCardContent() {
+  const featuredCard = document.getElementById('featuredCard');
+  featuredCard.style.opacity = '0.3';
+
+  setTimeout(() => {
+    isQuoteState = !isQuoteState;
+    updateCardUI();
+    featuredCard.style.opacity = '1';
+  }, 300);
+}
+
+// تشغيل جلب البيانات والمؤقتات
+fetchDiscordStatus();
+setInterval(fetchDiscordStatus, 15000);  /* تحديث نشاط ديسكورد كل 15 ثانية */
+setInterval(toggleCardContent, 9000);     /* التبديل بين اللعبة والاقتباس كل 9 ثوانٍ */
+
+/* ==========================================================================
+   🔊 5️⃣ التحكم بكتم وتشغيل الصوت
+   ========================================================================== */
+const soundBtn = document.getElementById('soundBtn');
+let soundOn = false;
+soundBtn.addEventListener('click', ()=>{
+  soundOn = !soundOn;
+  soundBtn.classList.toggle('on', soundOn);
+});
+
+/* ==========================================================================
+   ❄️ 6️⃣ كود الجسيمات المتحركة في الخلفية (Canvas)
+   ========================================================================== */
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+let W,H,particles=[];
+
+function resize(){ W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+resize();
+window.addEventListener('resize', resize);
+
+// إنشاء 50 جزيء
+for(let i=0;i<50;i++){
+  particles.push({
+    x: Math.random()*W, y: Math.random()*H,
+    r: Math.random()*1.5+0.5, vy: Math.random()*0.3+0.1,
+    vx: (Math.random()-0.5)*0.2, o: Math.random()*0.5+0.2
+  });
+}
+
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle = '#ffffff';
+  particles.forEach(p=>{
+    ctx.globalAlpha = p.o;
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill();
+    p.y += p.vy; p.x += p.vx;
+    if(p.y > H){ p.y = -4; p.x = Math.random()*W; }
+  });
+  requestAnimationFrame(draw);
+}
+draw();
+
+/* ==========================================================================
+   🖱️ 7️⃣ تحريك وتفاعل الماوس المخصص
+   ========================================================================== */
+const customCursor = document.getElementById('customCursor');
+
+// تتبع حركة ماوس المستخدم
+window.addEventListener('mousemove', (e) => {
+  customCursor.style.left = `${e.clientX}px`;
+  customCursor.style.top = `${e.clientY}px`;
+});
+
+// إضافة تأثير التكبير عند الوقوف على العناصر القابلة للنقر
+document.querySelectorAll('a, button, .featured, .social, .sound-btn').forEach(el => {
+  el.addEventListener('mouseenter', () => customCursor.classList.add('active'));
+  el.addEventListener('mouseleave', () => customCursor.classList.remove('active'));
+});
+</script>
+</body>
+</html>
